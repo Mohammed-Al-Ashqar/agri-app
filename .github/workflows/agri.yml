@@ -1,0 +1,17 @@
+name: release-apk
+on: [workflow_dispatch, push]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base64 -d agri.b64 > agri-expert-ai-v0.8.0.apk
+          sha256sum agri-expert-ai-v0.8.0.apk
+          gh release delete v0.8.0 --yes --cleanup-tag --repo ${{ github.repository }} || true
+          gh release create v0.8.0 agri-expert-ai-v0.8.0.apk --title "AGRI v0.8.0" --notes "مساعد AGRI الزراعي بالذكاء الاصطناعي - تطوير محمد الأشقر. مجاني." --repo ${{ github.repository }}
